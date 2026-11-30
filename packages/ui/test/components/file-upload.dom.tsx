@@ -64,13 +64,16 @@ function picker(): HTMLInputElement {
   return element;
 }
 
+function dispatchSelection(files: File[]): void {
+  const transfer = new DataTransfer();
+  for (const file of files) transfer.items.add(file);
+  const element = picker();
+  element.files = transfer.files;
+  element.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 async function choose(...files: File[]): Promise<void> {
-  await act(async () => {
-    const transfer = new DataTransfer();
-    for (const file of files) transfer.items.add(file);
-    picker().files = transfer.files;
-    picker().dispatchEvent(new Event("change", { bubbles: true }));
-  });
+  await act(async () => dispatchSelection(files));
 }
 
 async function click(label: string): Promise<void> {
@@ -622,6 +625,51 @@ describe("FileUpload", () => {
     expect(input().validity.valid).toBe(true);
     expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
     expect(submittedNames()).toEqual(["replacement.pdf"]);
+  });
+
+  test("blocks native submission until debounced Field validation accepts a replacement", async () => {
+    const debounce = 50;
+    let acceptsFile = false;
+    let validationCalls = 0;
+    const waitForValidation = async (): Promise<void> => {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, debounce + 20));
+      });
+    };
+    await mount(
+      <form>
+        <Field
+          validationMode="onChange"
+          validationDebounceTime={debounce}
+          validate={() => {
+            validationCalls++;
+            return acceptsFile ? undefined : "Application rejected this upload";
+          }}
+        >
+          <FileUpload name="attachments">
+            <FileUploadTrigger>Browse</FileUploadTrigger>
+          </FileUpload>
+          <FieldError />
+        </Field>
+      </form>,
+    );
+    await choose(pdf());
+    await waitForValidation();
+    expect(validationCalls).toBe(1);
+    expect(input().validity.customError).toBe(true);
+
+    acceptsFile = true;
+    act(() => dispatchSelection([pdf("replacement.pdf")]));
+    expect(submittedNames()).toEqual(["replacement.pdf"]);
+    expect(validationCalls).toBe(1);
+    act(() => {
+      expect(container.querySelector("form")?.checkValidity()).toBe(false);
+    });
+
+    await waitForValidation();
+    expect(validationCalls).toBe(2);
+    expect(input().validity.valid).toBe(true);
+    expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
   });
 
   test("lets a consumer focus the Trigger through its button ref", async () => {

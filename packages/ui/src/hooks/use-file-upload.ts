@@ -228,13 +228,16 @@ function useFileUpload({
     const message =
       rejections.map((error) => error.message).join("\n") ||
       (input.validity.valueMissing ? nativeError : "");
-    const changed =
-      restoreFiles ||
-      !sameFiles(synchronized.current.files, files) ||
-      synchronized.current.message !== message;
-    // Field may own a custom validator error. Leave it intact on its rerenders.
-    if (!changed) return;
-    input.setCustomValidity(message);
+    const messageChanged = synchronized.current.message !== message;
+    if (
+      !restoreFiles &&
+      sameFiles(synchronized.current.files, files) &&
+      !messageChanged
+    )
+      return;
+    // Field can keep its last error while a file change awaits validation.
+    // Only write custom validity when the upload's own message changes.
+    if (messageChanged) input.setCustomValidity(message);
     synchronized.current = { files, message };
     validate();
   });
