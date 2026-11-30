@@ -76,7 +76,6 @@ function useFileUpload({
   maxFiles = Number.POSITIVE_INFINITY,
   multiple = false,
   disabled = false,
-  form: formId,
   value,
   defaultValue = [],
   onValueChange,
@@ -285,20 +284,22 @@ function useFileUpload({
     setRevision((current) => current + 1);
   };
   useLayoutEffect(() => {
-    const form = inputRef.current?.form;
-    if (!form || (formId && form.id !== formId)) return;
+    const root = inputRef.current?.getRootNode();
+    if (!root) return;
     let mounted = true;
     const reset = (event: Event): void => {
+      // The browser can associate the input with a form after it mounts.
+      if (event.target !== inputRef.current?.form) return;
       queueMicrotask(() => {
         if (mounted && !event.defaultPrevented) resetRef.current();
       });
     };
-    form.addEventListener("reset", reset);
+    root.addEventListener("reset", reset, true);
     return (): void => {
       mounted = false;
-      form.removeEventListener("reset", reset);
+      root.removeEventListener("reset", reset, true);
     };
-  }, [formId]);
+  }, []);
 
   const handleFileChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>): void => {

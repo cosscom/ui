@@ -415,6 +415,61 @@ describe("FileUpload", () => {
     expect(submittedNames()).toEqual(["default.pdf"]);
   });
 
+  test("keeps files cleared after resetting a form that mounted later", async () => {
+    const submissions: string[][] = [];
+    function LateForm(): ReactElement {
+      const [showForm, setShowForm] = useState(false);
+      const [version, setVersion] = useState(0);
+      return (
+        <>
+          <button type="button" onClick={() => setShowForm(true)}>
+            Show form
+          </button>
+          <button
+            type="button"
+            onClick={() => setVersion((value) => value + 1)}
+          >
+            Rerender
+          </button>
+          <FileUpload
+            form="late-form"
+            name="attachments"
+            data-version={version}
+          >
+            <FileUploadList />
+          </FileUpload>
+          {showForm && (
+            <form
+              id="late-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submissions.push(submittedNames());
+              }}
+            >
+              <button type="reset">Reset</button>
+            </form>
+          )}
+        </>
+      );
+    }
+    await mount(<LateForm />);
+    expect(input().form).toBeNull();
+    await click("Show form");
+    await choose(pdf());
+    expect(names()).toEqual(["report.pdf"]);
+    expect(submittedNames()).toEqual(["report.pdf"]);
+
+    await click("Reset");
+    await click("Rerender");
+    const form = input().form;
+    if (!form) throw new Error("Form missing");
+    await act(async () => form.requestSubmit());
+    expect({ listed: names(), submitted: submissions }).toEqual({
+      listed: [],
+      submitted: [[]],
+    });
+  });
+
   test("a nested trigger opens once and a remove button never submits", async () => {
     await mount(<Example defaultValue={[pdf()]} />);
     let opened = 0;
