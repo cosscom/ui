@@ -2,6 +2,25 @@
   "homepage": "https://coss.com",
   "items": [
     {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@coss/use-file-upload",
+        "@coss/button",
+        "@coss/field",
+        "@coss/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/file-upload.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "ui",
       "registryDependencies": [
         "@coss/accordion",
@@ -26,6 +45,7 @@
         "@coss/empty",
         "@coss/field",
         "@coss/fieldset",
+        "@coss/file-upload",
         "@coss/form",
         "@coss/frame",
         "@coss/group",
@@ -1210,6 +1230,64 @@
           "type": "registry:component",
           "target": "@components/chat-demo/chat-demo.tsx"
         }
+      ]
+    },
+    {
+      "name": "p-file-upload-1",
+      "type": "registry:block",
+      "description": "Single image selection with preview",
+      "registryDependencies": [
+        "@coss/file-upload",
+        "@coss/field"
+      ],
+      "files": [
+        {
+          "path": "registry/default/particles/p-file-upload-1.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "file upload"
+      ]
+    },
+    {
+      "name": "p-file-upload-2",
+      "type": "registry:block",
+      "description": "Multiple files with application-owned progress",
+      "registryDependencies": [
+        "@coss/file-upload",
+        "@coss/field"
+      ],
+      "files": [
+        {
+          "path": "registry/default/particles/p-file-upload-2.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "categories": [
+        "file upload"
+      ]
+    },
+    {
+      "name": "p-file-upload-3",
+      "type": "registry:block",
+      "description": "Required file selection in a native form",
+      "registryDependencies": [
+        "@coss/file-upload",
+        "@coss/field",
+        "@coss/button"
+      ],
+      "files": [
+        {
+          "path": "registry/default/particles/p-file-upload-3.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "categories": [
+        "file upload"
       ]
     },
     {
@@ -12845,6 +12923,16 @@
       ],
       "name": "direction-provider",
       "type": "registry:lib"
+    },
+    {
+      "name": "use-file-upload",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "registry/default/hooks/use-file-upload.ts",
+          "type": "registry:hook"
+        }
+      ]
     },
     {
       "dependencies": [

@@ -13,6 +13,47 @@ function categories<T extends RegistryCategory[]>(...categories: T): T {
 
 export const particles: ParticleItem[] = [
   {
+    name: "p-file-upload-1",
+    type: "registry:block",
+    description: "Single image selection with preview",
+    registryDependencies: ["@coss/file-upload", "@coss/field"],
+    files: [
+      {
+        path: "particles/p-file-upload-1.tsx",
+        type: "registry:block",
+      },
+    ],
+    dependencies: ["lucide-react"],
+    categories: categories("file upload"),
+  },
+  {
+    name: "p-file-upload-2",
+    type: "registry:block",
+    description: "Multiple files with application-owned progress",
+    registryDependencies: ["@coss/file-upload", "@coss/field"],
+    files: [
+      {
+        path: "particles/p-file-upload-2.tsx",
+        type: "registry:block",
+      },
+    ],
+    categories: categories("file upload"),
+  },
+  {
+    name: "p-file-upload-3",
+    type: "registry:block",
+    description: "Required file selection in a native form",
+    registryDependencies: ["@coss/file-upload", "@coss/field", "@coss/button"],
+    files: [
+      {
+        path: "particles/p-file-upload-3.tsx",
+        type: "registry:block",
+      },
+    ],
+    categories: categories("file upload"),
+  },
+
+  {
     categories: categories("accordion"),
     description: "Basic accordion",
     files: [{ path: "particles/p-accordion-1.tsx", type: "registry:block" }],

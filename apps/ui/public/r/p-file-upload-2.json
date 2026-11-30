@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "p-file-upload-2",
+  "description": "Multiple files with application-owned progress",
+  "registryDependencies": [
+    "@coss/file-upload",
+    "@coss/field"
+  ],
+  "files": [
+    {
+      "path": "registry/default/particles/p-file-upload-2.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport {\n  Field,\n  FieldDescription,\n  FieldError,\n  FieldLabel,\n} from \"@/registry/default/ui/field\";\nimport {\n  FileUpload,\n  FileUploadDropzone,\n  FileUploadItem,\n  FileUploadList,\n  FileUploadTrigger,\n} from \"@/registry/default/ui/file-upload\";\n\nexport default function Particle() {\n  const [files, setFiles] = useState<File[]>([]);\n  const [progress, setProgress] = useState<Map<File, number>>(new Map());\n  useEffect(() => {\n    if (!files.some((file) => (progress.get(file) ?? 0) < 100)) return;\n    // Demo only: the application owns upload transport and progress.\n    const timer = window.setTimeout(() => {\n      setProgress(\n        (previous) =>\n          new Map(\n            files.map((file) => [\n              file,\n              Math.min(100, (previous.get(file) ?? 0) + 10),\n            ]),\n          ),\n      );\n    }, 300);\n    return () => window.clearTimeout(timer);\n  }, [files, progress]);\n  return (\n    <Field validationMode=\"onChange\" className=\"w-full max-w-sm\">\n      <FieldLabel>Attachments</FieldLabel>\n      <FieldDescription>\n        Up to three images or PDFs, 5 MB each. Progress is simulated.\n      </FieldDescription>\n      <FileUpload\n        value={files}\n        onValueChange={(next) => {\n          setFiles(next);\n          setProgress(\n            (previous) =>\n              new Map(next.map((file) => [file, previous.get(file) ?? 0])),\n          );\n        }}\n        multiple\n        maxFiles={3}\n        maxSize={5_000_000}\n        accept=\"image/*,.pdf\"\n      >\n        <FileUploadDropzone>\n          <p>Drag files here or choose them below</p>\n          <FileUploadTrigger>Browse files</FileUploadTrigger>\n        </FileUploadDropzone>\n        <FileUploadList>\n          {(file) => (\n            <FileUploadItem file={file} progress={progress.get(file) ?? 0} />\n          )}\n        </FileUploadList>\n      </FileUpload>\n      <FieldError />\n    </Field>\n  );\n}\n",
+      "type": "registry:block"
+    }
+  ],
+  "categories": [
+    "file upload"
+  ],
+  "type": "registry:block"
+}

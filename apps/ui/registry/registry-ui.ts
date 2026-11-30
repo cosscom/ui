@@ -2,6 +2,18 @@ import type { Registry } from "shadcn/schema";
 
 export const ui: Registry["items"] = [
   {
+    name: "file-upload",
+    type: "registry:ui",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "@coss/use-file-upload",
+      "@coss/button",
+      "@coss/field",
+      "@coss/progress",
+    ],
+    files: [{ path: "ui/file-upload.tsx", type: "registry:ui" }],
+  },
+  {
     name: "ui",
     registryDependencies: [
       "@coss/accordion",
@@ -26,6 +38,7 @@ export const ui: Registry["items"] = [
       "@coss/empty",
       "@coss/field",
       "@coss/fieldset",
+      "@coss/file-upload",
       "@coss/form",
       "@coss/frame",
       "@coss/group",

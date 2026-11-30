@@ -32,6 +32,7 @@ export const registryCategories = [
   "empty state",
   "field",
   "fieldset",
+  "file upload",
   "form",
   "frame",
   "group",

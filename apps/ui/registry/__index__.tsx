@@ -7,6 +7,24 @@ import * as React from "react"
 
 // biome-ignore lint/suspicious/noExplicitAny: Auto-generated registry index with dynamic component types
 export const Index: Record<string, any> = {
+  "file-upload": {
+    name: "file-upload",
+    description: "",
+    type: "registry:ui",
+    registryDependencies: ["@coss/use-file-upload","@coss/button","@coss/field","@coss/progress"],
+    files: [{
+      path: "registry/default/ui/file-upload.tsx",
+      type: "registry:ui",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/ui/file-upload.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
   "accordion": {
     name: "accordion",
     description: "",
@@ -1169,6 +1187,60 @@ export const Index: Record<string, any> = {
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,
+    meta: undefined,
+  },
+  "p-file-upload-1": {
+    name: "p-file-upload-1",
+    description: "Single image selection with preview",
+    type: "registry:block",
+    registryDependencies: ["@coss/file-upload","@coss/field"],
+    files: [{
+      path: "registry/default/particles/p-file-upload-1.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-file-upload-1.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["file upload"],
+    meta: undefined,
+  },
+  "p-file-upload-2": {
+    name: "p-file-upload-2",
+    description: "Multiple files with application-owned progress",
+    type: "registry:block",
+    registryDependencies: ["@coss/file-upload","@coss/field"],
+    files: [{
+      path: "registry/default/particles/p-file-upload-2.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-file-upload-2.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["file upload"],
+    meta: undefined,
+  },
+  "p-file-upload-3": {
+    name: "p-file-upload-3",
+    description: "Required file selection in a native form",
+    type: "registry:block",
+    registryDependencies: ["@coss/file-upload","@coss/field","@coss/button"],
+    files: [{
+      path: "registry/default/particles/p-file-upload-3.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-file-upload-3.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["file upload"],
     meta: undefined,
   },
   "p-accordion-1": {
@@ -10899,6 +10971,24 @@ export const Index: Record<string, any> = {
     }],
     component: React.lazy(async () => {
       const mod = await import("@/registry/default/base-ui/direction-provider.ts")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "use-file-upload": {
+    name: "use-file-upload",
+    description: "",
+    type: "registry:hook",
+    registryDependencies: undefined,
+    files: [{
+      path: "registry/default/hooks/use-file-upload.ts",
+      type: "registry:hook",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/hooks/use-file-upload.ts")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
       return { default: mod.default || mod[exportName] }
     }),

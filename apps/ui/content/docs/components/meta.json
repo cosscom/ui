@@ -23,6 +23,7 @@
     "empty",
     "field",
     "fieldset",
+    "file-upload",
     "form",
     "frame",
     "group",

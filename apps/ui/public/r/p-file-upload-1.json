@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "p-file-upload-1",
+  "description": "Single image selection with preview",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@coss/file-upload",
+    "@coss/field"
+  ],
+  "files": [
+    {
+      "path": "registry/default/particles/p-file-upload-1.tsx",
+      "content": "import { UploadIcon } from \"lucide-react\";\nimport {\n  Field,\n  FieldDescription,\n  FieldError,\n  FieldLabel,\n} from \"@/registry/default/ui/field\";\nimport {\n  FileUpload,\n  FileUploadDropzone,\n  FileUploadList,\n  FileUploadTrigger,\n} from \"@/registry/default/ui/file-upload\";\n\nexport default function Particle() {\n  return (\n    <Field validationMode=\"onChange\" className=\"w-full max-w-sm\">\n      <FieldLabel>Profile photo</FieldLabel>\n      <FieldDescription>Select one image, up to 5 MB.</FieldDescription>\n      <FileUpload accept=\"image/*\" maxSize={5_000_000}>\n        <FileUploadDropzone>\n          <UploadIcon\n            aria-hidden=\"true\"\n            className=\"size-6 text-muted-foreground\"\n          />\n          <p>Drop your photo here</p>\n          <FileUploadTrigger>Choose photo</FileUploadTrigger>\n        </FileUploadDropzone>\n        <FileUploadList />\n      </FileUpload>\n      <FieldError />\n    </Field>\n  );\n}\n",
+      "type": "registry:block"
+    }
+  ],
+  "categories": [
+    "file upload"
+  ],
+  "type": "registry:block"
+}

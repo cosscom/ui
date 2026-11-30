@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "p-file-upload-3",
+  "description": "Required file selection in a native form",
+  "registryDependencies": [
+    "@coss/file-upload",
+    "@coss/field",
+    "@coss/button"
+  ],
+  "files": [
+    {
+      "path": "registry/default/particles/p-file-upload-3.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { Button } from \"@/registry/default/ui/button\";\nimport {\n  Field,\n  FieldDescription,\n  FieldError,\n  FieldLabel,\n} from \"@/registry/default/ui/field\";\nimport {\n  FileUpload,\n  FileUploadDropzone,\n  FileUploadList,\n  FileUploadTrigger,\n} from \"@/registry/default/ui/file-upload\";\n\nexport default function Particle() {\n  const [submitted, setSubmitted] = useState<string[]>([]);\n  return (\n    <form\n      className=\"flex w-full max-w-sm flex-col gap-4\"\n      encType=\"multipart/form-data\"\n      onReset={() => setSubmitted([])}\n      onSubmit={(event) => {\n        event.preventDefault();\n        const files = new FormData(event.currentTarget).getAll(\"attachments\");\n        setSubmitted(\n          files\n            .filter(\n              (file): file is File => file instanceof File && file.size > 0,\n            )\n            .map((file) => file.name),\n        );\n      }}\n    >\n      <Field validationMode=\"onChange\">\n        <FieldLabel>Supporting documents</FieldLabel>\n        <FieldDescription>\n          Select up to three PDF files, 5 MB each.\n        </FieldDescription>\n        <FileUpload\n          name=\"attachments\"\n          required\n          multiple\n          accept=\".pdf\"\n          maxFiles={3}\n          maxSize={5_000_000}\n        >\n          <FileUploadDropzone>\n            <p>Drag documents here</p>\n            <FileUploadTrigger>Choose documents</FileUploadTrigger>\n          </FileUploadDropzone>\n          <FileUploadList />\n        </FileUpload>\n        <FieldError />\n      </Field>\n      <div className=\"flex gap-2\">\n        <Button type=\"submit\">Submit</Button>\n        <Button type=\"reset\" variant=\"outline\">\n          Reset\n        </Button>\n      </div>\n      <output className=\"wrap-anywhere text-muted-foreground text-sm\">\n        {submitted.length > 0\n          ? `Selected for submission: ${submitted.join(\", \")}`\n          : \"This example does not send files to a server.\"}\n      </output>\n    </form>\n  );\n}\n",
+      "type": "registry:block"
+    }
+  ],
+  "categories": [
+    "file upload"
+  ],
+  "type": "registry:block"
+}

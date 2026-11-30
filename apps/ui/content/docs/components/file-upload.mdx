@@ -1,0 +1,120 @@
+---
+title: File Upload
+description: Select, validate, preview, and remove local files with a file picker or drag-and-drop.
+---
+
+<ComponentPreview name="p-file-upload-1" />
+
+## Installation
+
+```bash
+npx shadcn@latest add @coss/file-upload
+```
+
+## Usage
+
+```tsx
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import {
+  FileUpload,
+  FileUploadDropzone,
+  FileUploadList,
+  FileUploadTrigger,
+} from "@/components/ui/file-upload"
+```
+
+```tsx
+<Field validationMode="onChange">
+  <FieldLabel>Attachments</FieldLabel>
+  <FileUpload name="attachments" accept="image/*,.pdf" maxSize={5_000_000} maxFiles={3} multiple>
+    <FileUploadDropzone>
+      Drag files here or <FileUploadTrigger>browse</FileUploadTrigger>
+    </FileUploadDropzone>
+    <FileUploadList />
+  </FileUpload>
+  <FieldError />
+</Field>
+```
+
+Use `validationMode="onChange"` on `Field` to show rejection errors immediately. The trigger inherits the field label, description, invalid state, and error description. Use a visible trigger for keyboard access. The dropzone itself does not open the picker, so a nested trigger opens it only once.
+
+## Selection and validation
+
+`accept` supports comma-separated extensions, exact MIME types, and MIME families such as `image/*`. Extensions match without case sensitivity. A file with an empty MIME type can still match an explicit extension.
+
+`maxSize` is the maximum size of each file, in bytes. A file at the limit is accepted. `maxFiles` is the maximum total selection. In multiple mode, valid files are appended in selection order until the limit is reached. Excess files are rejected individually. An invalid file does not consume a slot.
+
+In single mode, a valid file replaces the previous selection. An invalid replacement preserves the previous file. Repeated references to the same `File` object are rejected. Separate files with the same name and size are not assumed to have identical contents.
+
+A rejection blocks form submission, including when some files from the same selection were accepted. A subsequent successful selection, removal, or reset clears the rejection. Cancelling the picker preserves the current selection and errors. Without `Field`, use `onFileReject` to display your own rejection messages.
+
+These checks provide interface feedback. Applications must also validate uploads on the server.
+
+## Controlled state
+
+Use `value` and `onValueChange` to control the accepted `File[]`. Without `value`, use `defaultValue` for the initial selection. Values represent accepted local files, not remote URLs or file metadata.
+
+The owner remains authoritative. If it declines a proposed update, the displayed and submitted files remain unchanged. Keep the same `File` objects when tracking per-file progress.
+
+## Native forms
+
+Set `name` to include the accepted files in native `FormData`. Use `encType="multipart/form-data"` when submitting through a native form. `required`, `disabled`, disabled fieldsets, and the native `form` attribute apply to the file input. Buttons for browsing and removal do not submit the form.
+
+Uncontrolled reset restores `defaultValue` and clears errors. Controlled reset calls `onValueChange` with the initial `defaultValue`; update the controlled value to accept the reset. The component keeps the committed selection if the owner declines.
+
+Use `new FormData(form)` to read `File` entries, including with coss `Form`. Base UI's `onFormSubmit` value projection is not a `File[]` API for file inputs.
+
+<ComponentPreview name="p-file-upload-3" />
+
+## Progress
+
+The component never sends a request. Your application uploads files and supplies each item's progress. `undefined` hides progress; `null` shows indeterminate progress; a number supplies a percentage to `Progress`.
+
+```tsx
+<FileUploadList>
+  {(file) => <FileUploadItem file={file} progress={progress.get(file)} />}
+</FileUploadList>
+```
+
+<ComponentPreview name="p-file-upload-2" />
+
+The example simulates application progress. It does not upload files.
+
+## API Reference
+
+### FileUpload
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `value` | `File[]` | Uncontrolled |
+| `defaultValue` | `File[]` | `[]` |
+| `onValueChange` | `(files: File[]) => void` | — |
+| `onFileReject` | `(rejections: FileUploadRejection[]) => void` | — |
+| `accept` | `string` | All files |
+| `multiple` | `boolean` | `false` |
+| `maxSize` | `number` | `Infinity` |
+| `maxFiles` | `number` | `Infinity`, limited to one in single mode |
+| `name`, `form`, `id` | `string` | — |
+| `disabled`, `required` | `boolean` | `false` |
+
+Each rejection contains `file`, `message`, and `code`. Codes are `invalid-type`, `file-too-large`, `too-many-files`, and `duplicate-file`.
+
+### FileUploadDropzone
+
+Accepts native `div` props. Exposes `data-dragging`, `data-disabled`, and `data-invalid`. File drag handlers respect `event.preventDefault()` in supplied handlers.
+
+### FileUploadTrigger
+
+Uses the existing `Button` presentation properties. Opens the native picker through a real button.
+
+### FileUploadList
+
+Accepts native `ul` props and an optional `children(file)` render function. The default list renders a `FileUploadItem` for each accepted file.
+
+### FileUploadItem
+
+Accepts `file: File`, optional `progress: number | null`, and native `div` props. The default item shows the filename, byte size, image preview, remove button, and optional progress. `children` replaces this presentation. Image preview URLs are released on replacement, removal, and unmount.
+
+## Scope
+
+File Upload handles local file selection and presentation. Upload transport, retry, resumable uploads, directory selection, clipboard paste, and image editing belong to the application or a separate component.

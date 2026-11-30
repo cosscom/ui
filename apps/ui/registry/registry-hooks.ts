@@ -2,6 +2,11 @@ import type { Registry } from "shadcn/schema";
 
 export const hooks: Registry["items"] = [
   {
+    name: "use-file-upload",
+    type: "registry:hook",
+    files: [{ path: "hooks/use-file-upload.ts", type: "registry:hook" }],
+  },
+  {
     dependencies: ["@base-ui/react"],
     files: [{ path: "hooks/use-composer-editor.ts", type: "registry:hook" }],
     name: "use-composer-editor",
