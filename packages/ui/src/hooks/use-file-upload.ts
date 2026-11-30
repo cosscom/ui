@@ -34,6 +34,7 @@ interface FileUploadActions {
   addFiles: (files: FileList | File[]) => void;
   removeFile: (file: File) => void;
   clearErrors: () => void;
+  clearRestoredError: () => void;
   handleInvalid: (event: FormEvent<HTMLInputElement>) => void;
   openFileDialog: () => void;
   handleFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -93,6 +94,7 @@ function useFileUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
   const notifyingRef = useRef(false);
+  const retiredMessage = useRef("");
   const dragDepth = useRef(0);
   const initialFiles = useRef(defaultValue);
   const previousFiles = useRef(files);
@@ -215,6 +217,19 @@ function useFileUpload({
     }
   }, []);
 
+  const clearRestoredError = useCallback((): void => {
+    const input = inputRef.current;
+    if (
+      !retiredMessage.current ||
+      input?.validationMessage !== retiredMessage.current
+    )
+      return;
+    // Field can restore the upload error it displaced when it retires its own.
+    retiredMessage.current = "";
+    input.setCustomValidity("");
+    validate();
+  }, [validate]);
+
   // Run after each commit, including a declined controlled proposal or native reset.
   useLayoutEffect(() => {
     const input = inputRef.current;
@@ -228,16 +243,28 @@ function useFileUpload({
     const message =
       rejections.map((error) => error.message).join("\n") ||
       (input.validity.valueMissing ? nativeError : "");
-    const messageChanged = synchronized.current.message !== message;
+    const previousMessage = synchronized.current.message;
+    const messageChanged = previousMessage !== message;
     if (
       !restoreFiles &&
       sameFiles(synchronized.current.files, files) &&
       !messageChanged
     )
       return;
-    // Field can keep its last error while a file change awaits validation.
-    // Only write custom validity when the upload's own message changes.
-    if (messageChanged) input.setCustomValidity(message);
+    if (messageChanged) {
+      if (
+        !message &&
+        input.willValidate &&
+        input.validity.customError &&
+        input.validationMessage !== previousMessage
+      ) {
+        // Field still owns a blocking error while its validator runs again.
+        retiredMessage.current = previousMessage;
+      } else {
+        retiredMessage.current = "";
+        input.setCustomValidity(message);
+      }
+    }
     synchronized.current = { files, message };
     validate();
   });
@@ -368,6 +395,7 @@ function useFileUpload({
       addFiles,
       removeFile,
       clearErrors,
+      clearRestoredError,
       handleInvalid,
       openFileDialog,
       handleFileChange,

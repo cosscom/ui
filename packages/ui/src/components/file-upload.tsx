@@ -54,7 +54,7 @@ function UploadInput({
   inputProps: ComponentProps<"input">;
   disabled: boolean;
 }): ReactElement {
-  const { setControl, triggerRef } = useUpload();
+  const { actions, setControl, triggerRef } = useUpload();
   const invalid =
     inputProps["aria-invalid"] === true ||
     inputProps["aria-invalid"] === "true";
@@ -63,6 +63,9 @@ function UploadInput({
   useLayoutEffect(() => {
     setControl({ disabled, invalid, labelledBy, describedBy });
   }, [disabled, invalid, labelledBy, describedBy, setControl]);
+  useLayoutEffect(() => {
+    actions.clearRestoredError();
+  });
   return (
     <input
       {...inputProps}

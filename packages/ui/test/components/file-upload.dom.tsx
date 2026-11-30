@@ -7,9 +7,8 @@ GlobalRegistrator.register();
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const { act, createRef, StrictMode, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { Field, FieldError, FieldLabel, FieldDescription } = await import(
-  "../../src/components/field"
-);
+const { Field, FieldControl, FieldError, FieldLabel, FieldDescription } =
+  await import("../../src/components/field");
 const {
   FileUpload,
   FileUploadDropzone,
@@ -669,6 +668,91 @@ describe("FileUpload", () => {
     await waitForValidation();
     expect(validationCalls).toBe(2);
     expect(input().validity.valid).toBe(true);
+    expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
+  });
+
+  test.each([
+    "FieldControl",
+    "FileUpload",
+  ] as const)("%s blocks submission while an application error awaits revalidation after replacement", async (component) => {
+    const upload = component === "FileUpload";
+    const debounce = 50;
+    let calls = 0;
+    const submissions: string[][] = [];
+    const waitForValidation = async (): Promise<void> => {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, debounce + 20));
+      });
+    };
+    const select = (file: File): void => {
+      act(() => {
+        if (upload) {
+          dispatchSelection([file]);
+        } else {
+          const transfer = new DataTransfer();
+          transfer.items.add(file);
+          input().files = transfer.files;
+          input().dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    };
+
+    await mount(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submissions.push(submittedNames());
+        }}
+      >
+        <Field
+          validationMode="onChange"
+          validationDebounceTime={debounce}
+          validate={() => {
+            calls++;
+            return input().files?.[0]?.name === "replacement.pdf"
+              ? undefined
+              : "Application rejected this upload";
+          }}
+        >
+          {upload ? (
+            <FileUpload accept=".pdf" name="attachments">
+              <FileUploadTrigger>Browse</FileUploadTrigger>
+            </FileUpload>
+          ) : (
+            <FieldControl accept=".pdf" name="attachments" type="file" />
+          )}
+          <FieldError />
+        </Field>
+      </form>,
+    );
+    const form = input().form;
+    if (!form) throw new Error("Form missing");
+    select(pdf("first.pdf"));
+    await waitForValidation();
+    expect(input().validationMessage).toBe("Application rejected this upload");
+
+    if (upload) {
+      select(new File(["text"], "invalid.txt", { type: "text/plain" }));
+      expect(input().validationMessage).toContain("invalid.txt");
+      expect(submittedNames()).toEqual(["first.pdf"]);
+      await waitForValidation();
+      expect(input().validationMessage).toBe(
+        "Application rejected this upload",
+      );
+    }
+
+    select(pdf("replacement.pdf"));
+    expect(calls).toBe(upload ? 2 : 1);
+    act(() => form.requestSubmit());
+    expect(submissions).toEqual([]);
+
+    await waitForValidation();
+    expect(input().validity.valid).toBe(true);
+    await act(async () => form.requestSubmit());
+    expect(submissions).toEqual([["replacement.pdf"]]);
+    if (container.querySelector('[data-slot="field-error"]')) {
+      await waitForValidation();
+    }
     expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
   });
 
