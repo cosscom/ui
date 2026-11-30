@@ -226,20 +226,20 @@ function FileUploadTrigger({
     defaultTagName: "button",
     ref: triggerRef,
     render: (
-    <Button
-      variant="outline"
-      type="button"
-      aria-labelledby={control.labelledBy}
-      aria-describedby={control.describedBy}
-      aria-invalid={control.invalid || undefined}
-      {...props}
-      disabled={disabled || control.disabled}
-      data-slot="file-upload-trigger"
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) actions.openFileDialog();
-      }}
-    />
+      <Button
+        variant="outline"
+        type="button"
+        aria-labelledby={control.labelledBy}
+        aria-describedby={control.describedBy}
+        aria-invalid={control.invalid || undefined}
+        {...props}
+        disabled={disabled || control.disabled}
+        data-slot="file-upload-trigger"
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) actions.openFileDialog();
+        }}
+      />
     ),
   });
 }
