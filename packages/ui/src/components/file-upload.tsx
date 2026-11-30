@@ -1,5 +1,6 @@
 "use client";
 
+import { useRender } from "@base-ui/react/use-render";
 import { Button } from "@coss/ui/components/button";
 import { FieldControl } from "@coss/ui/components/field";
 import { Progress } from "@coss/ui/components/progress";
@@ -218,7 +219,10 @@ function FileUploadTrigger({
   ...props
 }: ComponentProps<typeof Button>): ReactElement {
   const { actions, control, triggerRef } = useUpload();
-  return (
+  return useRender({
+    defaultTagName: "button",
+    ref: triggerRef,
+    render: (
     <Button
       variant="outline"
       type="button"
@@ -226,7 +230,6 @@ function FileUploadTrigger({
       aria-describedby={control.describedBy}
       aria-invalid={control.invalid || undefined}
       {...props}
-      ref={triggerRef}
       disabled={disabled || control.disabled}
       data-slot="file-upload-trigger"
       onClick={(event) => {
@@ -234,7 +237,8 @@ function FileUploadTrigger({
         if (!event.defaultPrevented) actions.openFileDialog();
       }}
     />
-  );
+    ),
+  });
 }
 
 interface FileUploadListProps extends Omit<ComponentProps<"ul">, "children"> {
@@ -309,7 +313,10 @@ function FileUploadItem({
     [],
   );
   useEffect(() => {
-    if (!file.type.startsWith("image/")) return;
+    if (!file.type.startsWith("image/")) {
+      setPreview(undefined);
+      return;
+    }
     const url = URL.createObjectURL(file);
     setPreview(url);
     return () => URL.revokeObjectURL(url);

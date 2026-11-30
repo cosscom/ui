@@ -1,5 +1,6 @@
 "use client";
 
+import { useRender } from "@base-ui/react/use-render";
 import { FileIcon, XIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import {
@@ -218,23 +219,26 @@ function FileUploadTrigger({
   ...props
 }: ComponentProps<typeof Button>): ReactElement {
   const { actions, control, triggerRef } = useUpload();
-  return (
-    <Button
-      variant="outline"
-      type="button"
-      aria-labelledby={control.labelledBy}
-      aria-describedby={control.describedBy}
-      aria-invalid={control.invalid || undefined}
-      {...props}
-      ref={triggerRef}
-      disabled={disabled || control.disabled}
-      data-slot="file-upload-trigger"
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) actions.openFileDialog();
-      }}
-    />
-  );
+  return useRender({
+    defaultTagName: "button",
+    ref: triggerRef,
+    render: (
+      <Button
+        variant="outline"
+        type="button"
+        aria-labelledby={control.labelledBy}
+        aria-describedby={control.describedBy}
+        aria-invalid={control.invalid || undefined}
+        {...props}
+        disabled={disabled || control.disabled}
+        data-slot="file-upload-trigger"
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) actions.openFileDialog();
+        }}
+      />
+    ),
+  });
 }
 
 interface FileUploadListProps extends Omit<ComponentProps<"ul">, "children"> {
@@ -309,7 +313,10 @@ function FileUploadItem({
     [],
   );
   useEffect(() => {
-    if (!file.type.startsWith("image/")) return;
+    if (!file.type.startsWith("image/")) {
+      setPreview(undefined);
+      return;
+    }
     const url = URL.createObjectURL(file);
     setPreview(url);
     return () => URL.revokeObjectURL(url);

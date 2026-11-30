@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 
 GlobalRegistrator.register();
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-const { act, StrictMode, useState } = await import("react");
+const { act, createRef, StrictMode, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { Field, FieldError, FieldLabel, FieldDescription } = await import(
   "../../src/components/field"
@@ -56,12 +56,20 @@ function input(): HTMLInputElement {
   return element;
 }
 
+function picker(): HTMLInputElement {
+  const element = container.querySelector<HTMLInputElement>(
+    '[data-slot="file-upload-picker"]',
+  );
+  if (!element) throw new Error("File picker missing");
+  return element;
+}
+
 async function choose(...files: File[]): Promise<void> {
   await act(async () => {
     const transfer = new DataTransfer();
     for (const file of files) transfer.items.add(file);
-    input().files = transfer.files;
-    input().dispatchEvent(new Event("change", { bubbles: true }));
+    picker().files = transfer.files;
+    picker().dispatchEvent(new Event("change", { bubbles: true }));
   });
 }
 
@@ -238,7 +246,7 @@ describe("FileUpload", () => {
   test("keeps selection on picker cancellation", async () => {
     await mount(<Example defaultValue={[pdf()]} />);
     await act(async () =>
-      input().dispatchEvent(new Event("cancel", { bubbles: true })),
+      picker().dispatchEvent(new Event("cancel", { bubbles: true })),
     );
     expect(names()).toEqual(["report.pdf"]);
     expect(submittedNames()).toEqual(["report.pdf"]);
@@ -537,5 +545,116 @@ describe("FileUpload", () => {
       document.activeElement ===
         container.querySelector('[data-slot="file-upload-trigger"]'),
     ).toBe(true);
+  });
+
+  test("clears a required error when the controlled owner supplies a file", async () => {
+    let update: ((files: File[]) => void) | undefined;
+    function Parent(): ReactElement {
+      const [files, setFiles] = useState<File[]>([]);
+      update = setFiles;
+      return <Example required value={files} onValueChange={setFiles} />;
+    }
+    await mount(<Parent />);
+    await act(async () => {
+      expect(input().checkValidity()).toBe(false);
+    });
+    expect(container.querySelector('[data-slot="field-error"]')).not.toBeNull();
+    await act(async () => update?.([pdf()]));
+    expect(submittedNames()).toEqual(["report.pdf"]);
+    expect(input().validity.valid).toBe(true);
+    expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
+  });
+
+  test("clears a rejection after controlled acceptance even if validation ran while pending", async () => {
+    let update: ((files: File[]) => void) | undefined;
+    let proposal: File[] = [];
+    function Parent(): ReactElement {
+      const [files, setFiles] = useState<File[]>([]);
+      update = setFiles;
+      return (
+        <Example
+          value={files}
+          onValueChange={(next) => {
+            proposal = next;
+          }}
+        />
+      );
+    }
+    await mount(<Parent />);
+    await choose(new File(["bad"], "bad.txt"));
+    await choose(pdf());
+    await act(async () => {
+      expect(input().checkValidity()).toBe(false);
+    });
+    await act(async () => update?.(proposal));
+    expect(submittedNames()).toEqual(["report.pdf"]);
+    expect(input().validity.valid).toBe(true);
+    expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
+  });
+
+  test("preserves Field.validate errors in native validity and clears them on recovery", async () => {
+    let rejected = true;
+    await mount(
+      <form>
+        <Field
+          validationMode="onChange"
+          validate={() =>
+            rejected ? "Application rejected this upload" : undefined
+          }
+        >
+          <FileUpload name="attachments">
+            <FileUploadTrigger>Browse</FileUploadTrigger>
+          </FileUpload>
+          <FieldError />
+        </Field>
+      </form>,
+    );
+    await choose(pdf());
+    expect(
+      container.querySelector('[data-slot="field-error"]')?.textContent,
+    ).toContain("Application rejected");
+    expect(input().validity.customError).toBe(true);
+    await act(async () => {
+      expect(container.querySelector("form")?.checkValidity()).toBe(false);
+    });
+    rejected = false;
+    await choose(pdf("replacement.pdf"));
+    expect(input().validity.valid).toBe(true);
+    expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
+    expect(submittedNames()).toEqual(["replacement.pdf"]);
+  });
+
+  test("lets a consumer focus the Trigger through its button ref", async () => {
+    const ref = createRef<HTMLButtonElement>();
+    await mount(
+      <FileUpload>
+        <FileUploadTrigger ref={ref}>Browse</FileUploadTrigger>
+      </FileUpload>,
+    );
+    expect(ref.current).not.toBeNull();
+    await act(async () => ref.current?.focus());
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-slot="file-upload-trigger"]'),
+    );
+  });
+
+  test("clears an image preview when a stable Item changes to a non-image file", async () => {
+    let replace: (() => void) | undefined;
+    function Parent(): ReactElement {
+      const [file, setFile] = useState(
+        new File(["image"], "avatar.png", { type: "image/png" }),
+      );
+      replace = () => setFile(pdf());
+      return (
+        <FileUpload value={[file]}>
+          <FileUploadItem file={file} />
+        </FileUpload>
+      );
+    }
+    await mount(<Parent />);
+    expect(container.querySelector("img")).not.toBeNull();
+    await act(async () => replace?.());
+    expect(names()).toEqual(["report.pdf"]);
+    expect(container.querySelector("img")).toBeNull();
   });
 });

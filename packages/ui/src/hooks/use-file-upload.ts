@@ -219,21 +219,23 @@ function useFileUpload({
   useLayoutEffect(() => {
     const input = inputRef.current;
     if (!input) return;
-    const message =
-      rejections.map((error) => error.message).join("\n") || nativeError;
     const restoreFiles = !sameFiles(Array.from(input.files ?? []), files);
-    const changed =
-      restoreFiles ||
-      !sameFiles(synchronized.current.files, files) ||
-      synchronized.current.message !== message;
     if (restoreFiles) {
       const transfer = new DataTransfer();
       for (const file of files) transfer.items.add(file);
       input.files = transfer.files;
     }
+    const message =
+      rejections.map((error) => error.message).join("\n") ||
+      (input.validity.valueMissing ? nativeError : "");
+    const changed =
+      restoreFiles ||
+      !sameFiles(synchronized.current.files, files) ||
+      synchronized.current.message !== message;
+    // Field may own a custom validator error. Leave it intact on its rerenders.
+    if (!changed) return;
     input.setCustomValidity(message);
     synchronized.current = { files, message };
-    if (!changed) return;
     validate();
   });
 
@@ -283,7 +285,12 @@ function useFileUpload({
 
   const handleInvalid = useCallback(
     (event: FormEvent<HTMLInputElement>): void => {
-      setNativeError(event.currentTarget.validationMessage);
+      const input = event.currentTarget;
+      // Report an untouched required field without caching our own or Field's
+      // custom messages, which must disappear when their owner resolves them.
+      if (input.validity.valueMissing && !input.validity.customError) {
+        setNativeError(input.validationMessage);
+      }
       validate();
     },
     [validate],
