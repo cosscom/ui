@@ -34,7 +34,7 @@ interface FileUploadActions {
   addFiles: (files: FileList | File[]) => void;
   removeFile: (file: File) => void;
   clearErrors: () => void;
-  clearRestoredError: () => void;
+  reconcileFieldError: (fieldMessage: string) => void;
   handleInvalid: (event: FormEvent<HTMLInputElement>) => void;
   openFileDialog: () => void;
   handleFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -93,6 +93,7 @@ function useFileUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
   const notifyingRef = useRef(false);
+  const displacedMessage = useRef("");
   const retiredMessage = useRef("");
   const dragDepth = useRef(0);
   const initialFiles = useRef(defaultValue);
@@ -216,18 +217,25 @@ function useFileUpload({
     }
   }, []);
 
-  const clearRestoredError = useCallback((): void => {
-    const input = inputRef.current;
-    if (
-      !retiredMessage.current ||
-      input?.validationMessage !== retiredMessage.current
-    )
-      return;
-    // Field can restore the upload error it displaced when it retires its own.
-    retiredMessage.current = "";
-    input.setCustomValidity("");
-    validate();
-  }, [validate]);
+  const reconcileFieldError = useCallback(
+    (fieldMessage: string): void => {
+      // A new error published by Field supersedes the saved application error.
+      if (fieldMessage && fieldMessage !== displacedMessage.current) {
+        displacedMessage.current = "";
+      }
+      const input = inputRef.current;
+      if (
+        !retiredMessage.current ||
+        input?.validationMessage !== retiredMessage.current
+      )
+        return;
+      // Field can restore the upload error it displaced when it retires its own.
+      retiredMessage.current = "";
+      input.setCustomValidity("");
+      validate();
+    },
+    [validate],
+  );
 
   // Run after each commit, including a declined controlled proposal or native reset.
   useLayoutEffect(() => {
@@ -251,18 +259,26 @@ function useFileUpload({
     )
       return;
     if (messageChanged) {
-      if (
-        !message &&
-        input.willValidate &&
-        input.validity.customError &&
-        input.validationMessage !== previousMessage
-      ) {
+      const currentMessage = input.validity.customError
+        ? input.validationMessage
+        : "";
+      if (message) {
+        // Keep any Field error that this upload rejection temporarily replaces.
+        if (currentMessage !== previousMessage) {
+          displacedMessage.current = currentMessage;
+        }
+        retiredMessage.current = "";
+        input.setCustomValidity(message);
+      } else if (currentMessage && currentMessage !== previousMessage) {
         // Field still owns a blocking error while its validator runs again.
         retiredMessage.current = previousMessage;
       } else {
         retiredMessage.current = "";
-        input.setCustomValidity(message);
+        input.setCustomValidity(
+          currentMessage === previousMessage ? displacedMessage.current : "",
+        );
       }
+      if (!message) displacedMessage.current = "";
     }
     synchronized.current = { files, message };
     validate();
@@ -396,7 +412,7 @@ function useFileUpload({
       addFiles,
       removeFile,
       clearErrors,
-      clearRestoredError,
+      reconcileFieldError,
       handleInvalid,
       openFileDialog,
       handleFileChange,

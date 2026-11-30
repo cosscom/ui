@@ -729,10 +729,16 @@ describe("FileUpload", () => {
   test.each([
     "FieldControl",
     "FileUpload",
+    "FileUpload (rapid retry)",
+    "FileUpload (application error resolved)",
   ] as const)("%s blocks submission while an application error awaits revalidation after replacement", async (component) => {
-    const upload = component === "FileUpload";
+    const upload = component !== "FieldControl";
+    const errorResolved =
+      component === "FileUpload (application error resolved)";
+    const waitAfterRejection = component === "FileUpload" || errorResolved;
     const debounce = 50;
     let calls = 0;
+    let rejectsFirstFile = true;
     const submissions: string[][] = [];
     const waitForValidation = async (): Promise<void> => {
       await act(async () => {
@@ -764,7 +770,8 @@ describe("FileUpload", () => {
           validationDebounceTime={debounce}
           validate={() => {
             calls++;
-            return input().files?.[0]?.name === "replacement.pdf"
+            return !rejectsFirstFile ||
+              input().files?.[0]?.name === "replacement.pdf"
               ? undefined
               : "Application rejected this upload";
           }}
@@ -787,19 +794,24 @@ describe("FileUpload", () => {
     expect(input().validationMessage).toBe("Application rejected this upload");
 
     if (upload) {
+      if (errorResolved) rejectsFirstFile = false;
       select(new File(["text"], "invalid.txt", { type: "text/plain" }));
       expect(input().validationMessage).toContain("invalid.txt");
       expect(submittedNames()).toEqual(["first.pdf"]);
-      await waitForValidation();
-      expect(input().validationMessage).toBe(
-        "Application rejected this upload",
-      );
+      if (waitAfterRejection) {
+        await waitForValidation();
+        expect(input().validationMessage).toContain(
+          errorResolved ? "invalid.txt" : "Application rejected this upload",
+        );
+      }
     }
 
     select(pdf("replacement.pdf"));
-    expect(calls).toBe(upload ? 2 : 1);
-    act(() => form.requestSubmit());
-    expect(submissions).toEqual([]);
+    expect(calls).toBe(waitAfterRejection ? 2 : 1);
+    if (!errorResolved) {
+      act(() => form.requestSubmit());
+      expect(submissions).toEqual([]);
+    }
 
     await waitForValidation();
     expect(input().validity.valid).toBe(true);

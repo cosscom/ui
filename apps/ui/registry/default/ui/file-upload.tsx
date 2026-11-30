@@ -16,7 +16,7 @@ import type { FileUploadOptions } from "@/registry/default/hooks/use-file-upload
 import { useFileUpload } from "@/registry/default/hooks/use-file-upload";
 import { cn } from "@/registry/default/lib/utils";
 import { Button } from "@/registry/default/ui/button";
-import { FieldControl } from "@/registry/default/ui/field";
+import { FieldControl, FieldValidity } from "@/registry/default/ui/field";
 import { Progress } from "@/registry/default/ui/progress";
 
 type ControlState = {
@@ -47,6 +47,14 @@ interface FileUploadProps
   id?: string;
 }
 
+function UploadValidityObserver({ message }: { message: string }): null {
+  const { actions } = useUpload();
+  useLayoutEffect(() => {
+    actions.reconcileFieldError(message);
+  });
+  return null;
+}
+
 function UploadInput({
   inputProps,
   disabled,
@@ -54,7 +62,7 @@ function UploadInput({
   inputProps: ComponentProps<"input">;
   disabled: boolean;
 }): ReactElement {
-  const { actions, setControl, triggerRef } = useUpload();
+  const { setControl, triggerRef } = useUpload();
   const invalid =
     inputProps["aria-invalid"] === true ||
     inputProps["aria-invalid"] === "true";
@@ -63,22 +71,30 @@ function UploadInput({
   useLayoutEffect(() => {
     setControl({ disabled, invalid, labelledBy, describedBy });
   }, [disabled, invalid, labelledBy, describedBy, setControl]);
-  useLayoutEffect(() => {
-    actions.clearRestoredError();
-  });
   return (
-    <input
-      {...inputProps}
-      onFocus={(event) => {
-        inputProps.onFocus?.(event);
-        triggerRef.current?.focus();
-      }}
-      onInvalid={(event) => {
-        inputProps.onInvalid?.(event);
-        event.preventDefault();
-        triggerRef.current?.focus();
-      }}
-    />
+    <>
+      <input
+        {...inputProps}
+        onFocus={(event) => {
+          inputProps.onFocus?.(event);
+          triggerRef.current?.focus();
+        }}
+        onInvalid={(event) => {
+          inputProps.onInvalid?.(event);
+          event.preventDefault();
+          triggerRef.current?.focus();
+        }}
+      />
+      {invalid ? (
+        <FieldValidity>
+          {({ errors }) => (
+            <UploadValidityObserver message={errors.join("\n")} />
+          )}
+        </FieldValidity>
+      ) : (
+        <UploadValidityObserver message="" />
+      )}
+    </>
   );
 }
 
