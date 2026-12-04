@@ -16,13 +16,14 @@
   },
   "devDependencies": {
     "@coss/typescript-config": "workspace:*",
+    "@happy-dom/global-registrator": "^21.0.4",
     "@tailwindcss/postcss": "^4.1.17",
     "@turbo/gen": "^2.6.1",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.6",
     "@types/react-dom": "^19.2.3",
     "bun-types": "^1.3.4",
-    "next": "16.4.1",
+    "next": "16.4.6",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "tailwindcss": "^4.1.17",
@@ -41,7 +42,7 @@
     "./chat/hooks/*": "./src/chat/hooks/*.ts",
     "./chat/lib/*": "./src/chat/lib/*.ts"
   },
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "name": "@coss/ui",
   "peerDependencies": {
     "next": "^16.3.8",

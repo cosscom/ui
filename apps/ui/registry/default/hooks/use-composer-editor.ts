@@ -40,6 +40,7 @@ import {
   restoreSelection,
   writeValue,
 } from "@/registry/default/lib/composer-document";
+import { continuesPastQuery } from "@/registry/default/lib/composer-query";
 
 type ComposerChangeDetails = {
   reason: "input" | "selection" | "history" | "reset";
@@ -144,7 +145,9 @@ export function useComposerEditor({
     !disabled &&
     !readOnly &&
     Boolean(query) &&
-    hasVisibleItems(trigger, options);
+    (query?.spaceAfter
+      ? options.some((item) => continuesPastQuery(item.label, query.text))
+      : hasVisibleItems(trigger, options));
   const isEmpty = !getComposerText(value);
   const canSubmit =
     !isComposing &&
@@ -189,6 +192,20 @@ export function useComposerEditor({
     )
       setQuery(null);
   }, [disabled, readOnly, query, triggers]);
+
+  useLayoutEffect(() => {
+    const input = inputElement;
+    if (!input || input instanceof HTMLTextAreaElement || disabled || readOnly)
+      return;
+    const initializeCaret = (): void => {
+      if (composing.current || readValue(input).length > 0) return;
+      input.ownerDocument.getSelection()?.setBaseAndExtent(input, 0, input, 0);
+    };
+    // Initialize before focusin, while the drawer's temporary focus geometry is
+    // still applied, so Safari doesn't pan to reveal the empty editor's caret.
+    input.addEventListener("focus", initializeCaret);
+    return () => input.removeEventListener("focus", initializeCaret);
+  }, [inputElement, disabled, readOnly]);
 
   useEffect(() => {
     const input = inputElement;
@@ -523,10 +540,12 @@ export function useComposerEditor({
         if (!event.defaultPrevented && !composing.current) updateQuery();
       },
       onClick: updateQuery,
+      onFocus: updateQuery,
       onBlur: (event) => {
         lastSelection.current =
           readSelection(event.currentTarget) ?? lastSelection.current;
-        dismissSuggestions();
+        dismissedQuery.current = null;
+        setQuery(null);
       },
       onInput: () => {
         if (ignoreCompositionInput.current) return;
