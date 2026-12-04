@@ -701,6 +701,19 @@
       ],
       "files": [
         {
+          "path": "registry/default/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "segmented-control",
+      "type": "registry:ui"
+    },
+    {
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
           "path": "registry/default/ui/separator.tsx",
           "type": "registry:ui"
         }
@@ -1156,6 +1169,11 @@
           "path": "registry/default/chat-demo/chat-demo-composer.tsx",
           "type": "registry:component",
           "target": "@components/chat-demo/chat-demo-composer.tsx"
+        },
+        {
+          "path": "registry/default/chat-demo/chat-demo-emoji.ts",
+          "type": "registry:component",
+          "target": "@components/chat-demo/chat-demo-emoji.ts"
         },
         {
           "path": "registry/default/chat-demo/chat-demo-message-info.tsx",
@@ -1864,6 +1882,26 @@
       "categories": [
         "avatar"
       ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "description": "Avatar with user icon fallback",
+      "files": [
+        {
+          "path": "registry/default/particles/p-avatar-6.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "name": "p-avatar-6",
+      "registryDependencies": [
+        "@coss/avatar"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "avatar"
+      ],
       "description": "Avatars with different sizes",
       "files": [
         {
@@ -1872,6 +1910,23 @@
         }
       ],
       "name": "p-avatar-3",
+      "registryDependencies": [
+        "@coss/avatar"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "avatar"
+      ],
+      "description": "Avatars sized from a parent element",
+      "files": [
+        {
+          "path": "registry/default/particles/p-avatar-19.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "name": "p-avatar-19",
       "registryDependencies": [
         "@coss/avatar"
       ],
@@ -1898,14 +1953,14 @@
       "categories": [
         "avatar"
       ],
-      "description": "Overlapping avatar group",
+      "description": "Avatar rendered as a button",
       "files": [
         {
-          "path": "registry/default/particles/p-avatar-5.tsx",
+          "path": "registry/default/particles/p-avatar-17.tsx",
           "type": "registry:block"
         }
       ],
-      "name": "p-avatar-5",
+      "name": "p-avatar-17",
       "registryDependencies": [
         "@coss/avatar"
       ],
@@ -1915,19 +1970,34 @@
       "categories": [
         "avatar"
       ],
-      "dependencies": [
-        "lucide-react"
-      ],
-      "description": "Avatar with user icon fallback",
+      "description": "Avatar rendered as a link",
       "files": [
         {
-          "path": "registry/default/particles/p-avatar-6.tsx",
+          "path": "registry/default/particles/p-avatar-18.tsx",
           "type": "registry:block"
         }
       ],
-      "name": "p-avatar-6",
+      "name": "p-avatar-18",
       "registryDependencies": [
         "@coss/avatar"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "avatar"
+      ],
+      "description": "Avatar with a tooltip",
+      "files": [
+        {
+          "path": "registry/default/particles/p-avatar-20.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "name": "p-avatar-20",
+      "registryDependencies": [
+        "@coss/avatar",
+        "@coss/tooltip"
       ],
       "type": "registry:block"
     },
@@ -2032,6 +2102,75 @@
       "name": "p-avatar-12",
       "registryDependencies": [
         "@coss/avatar"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "avatar"
+      ],
+      "description": "Overlapping avatar group",
+      "files": [
+        {
+          "path": "registry/default/particles/p-avatar-5.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "name": "p-avatar-5",
+      "registryDependencies": [
+        "@coss/avatar"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "avatar"
+      ],
+      "description": "Avatar group with a count and the last avatar on top",
+      "files": [
+        {
+          "path": "registry/default/particles/p-avatar-16.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "name": "p-avatar-16",
+      "registryDependencies": [
+        "@coss/avatar"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "avatar"
+      ],
+      "description": "Avatar group with the last avatar on top",
+      "files": [
+        {
+          "path": "registry/default/particles/p-avatar-15.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "name": "p-avatar-15",
+      "registryDependencies": [
+        "@coss/avatar"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "avatar"
+      ],
+      "description": "Avatar group with a tooltip per member",
+      "files": [
+        {
+          "path": "registry/default/particles/p-avatar-21.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "name": "p-avatar-21",
+      "registryDependencies": [
+        "@coss/avatar",
+        "@coss/tooltip"
       ],
       "type": "registry:block"
     },
@@ -5379,6 +5518,67 @@
       "registryDependencies": [
         "@coss/button",
         "@coss/composer"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "composer",
+        "text editor"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "description": "Composer with colon emoji suggestions that insert plain text",
+      "files": [
+        {
+          "path": "registry/default/particles/p-composer-12.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "registry/default/chat-demo/chat-demo-emoji.ts",
+          "target": "@components/chat-demo/chat-demo-emoji.ts",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "className": "**:data-[slot=preview]:w-full **:data-[slot=preview]:max-w-xl"
+      },
+      "name": "p-composer-12",
+      "registryDependencies": [
+        "@coss/button",
+        "@coss/composer"
+      ],
+      "type": "registry:block"
+    },
+    {
+      "categories": [
+        "composer",
+        "avatar",
+        "badge",
+        "multiselect",
+        "tag"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "description": "Composer mention list that can stay open to mention several people in a row",
+      "files": [
+        {
+          "path": "registry/default/particles/p-composer-13.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "className": "**:data-[slot=preview]:w-full **:data-[slot=preview]:max-w-xl"
+      },
+      "name": "p-composer-13",
+      "registryDependencies": [
+        "@coss/avatar",
+        "@coss/badge",
+        "@coss/button",
+        "@coss/composer",
+        "@coss/kbd"
       ],
       "type": "registry:block"
     },
@@ -12582,19 +12782,6 @@
     },
     {
       "dependencies": [
-        "class-variance-authority"
-      ],
-      "files": [
-        {
-          "path": "registry/default/lib/segmented-control.ts",
-          "type": "registry:lib"
-        }
-      ],
-      "name": "segmented-control",
-      "type": "registry:lib"
-    },
-    {
-      "dependencies": [
         "clsx",
         "tailwind-merge"
       ],
@@ -12672,7 +12859,8 @@
       "name": "use-composer-editor",
       "registryDependencies": [
         "@coss/composer-document",
-        "@coss/composer-clipboard"
+        "@coss/composer-clipboard",
+        "@coss/composer-query"
       ],
       "type": "registry:hook"
     },

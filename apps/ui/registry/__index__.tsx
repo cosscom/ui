@@ -727,6 +727,24 @@ export const Index: Record<string, any> = {
     categories: undefined,
     meta: undefined,
   },
+  "segmented-control": {
+    name: "segmented-control",
+    description: "",
+    type: "registry:ui",
+    registryDependencies: undefined,
+    files: [{
+      path: "registry/default/ui/segmented-control.tsx",
+      type: "registry:ui",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/ui/segmented-control.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
   "separator": {
     name: "separator",
     description: "",
@@ -1112,6 +1130,10 @@ export const Index: Record<string, any> = {
       path: "registry/default/chat-demo/chat-demo-composer.tsx",
       type: "registry:component",
       target: "@components/chat-demo/chat-demo-composer.tsx"
+    },{
+      path: "registry/default/chat-demo/chat-demo-emoji.ts",
+      type: "registry:component",
+      target: "@components/chat-demo/chat-demo-emoji.ts"
     },{
       path: "registry/default/chat-demo/chat-demo-message-info.tsx",
       type: "registry:component",
@@ -1707,6 +1729,24 @@ export const Index: Record<string, any> = {
     categories: ["avatar"],
     meta: undefined,
   },
+  "p-avatar-6": {
+    name: "p-avatar-6",
+    description: "Avatar with user icon fallback",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar"],
+    files: [{
+      path: "registry/default/particles/p-avatar-6.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-avatar-6.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["avatar"],
+    meta: undefined,
+  },
   "p-avatar-3": {
     name: "p-avatar-3",
     description: "Avatars with different sizes",
@@ -1719,6 +1759,24 @@ export const Index: Record<string, any> = {
     }],
     component: React.lazy(async () => {
       const mod = await import("@/registry/default/particles/p-avatar-3.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["avatar"],
+    meta: undefined,
+  },
+  "p-avatar-19": {
+    name: "p-avatar-19",
+    description: "Avatars sized from a parent element",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar"],
+    files: [{
+      path: "registry/default/particles/p-avatar-19.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-avatar-19.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
       return { default: mod.default || mod[exportName] }
     }),
@@ -1743,36 +1801,54 @@ export const Index: Record<string, any> = {
     categories: ["avatar"],
     meta: undefined,
   },
-  "p-avatar-5": {
-    name: "p-avatar-5",
-    description: "Overlapping avatar group",
+  "p-avatar-17": {
+    name: "p-avatar-17",
+    description: "Avatar rendered as a button",
     type: "registry:block",
     registryDependencies: ["@coss/avatar"],
     files: [{
-      path: "registry/default/particles/p-avatar-5.tsx",
+      path: "registry/default/particles/p-avatar-17.tsx",
       type: "registry:block",
       target: ""
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/default/particles/p-avatar-5.tsx")
+      const mod = await import("@/registry/default/particles/p-avatar-17.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["avatar"],
     meta: undefined,
   },
-  "p-avatar-6": {
-    name: "p-avatar-6",
-    description: "Avatar with user icon fallback",
+  "p-avatar-18": {
+    name: "p-avatar-18",
+    description: "Avatar rendered as a link",
     type: "registry:block",
     registryDependencies: ["@coss/avatar"],
     files: [{
-      path: "registry/default/particles/p-avatar-6.tsx",
+      path: "registry/default/particles/p-avatar-18.tsx",
       type: "registry:block",
       target: ""
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/default/particles/p-avatar-6.tsx")
+      const mod = await import("@/registry/default/particles/p-avatar-18.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["avatar"],
+    meta: undefined,
+  },
+  "p-avatar-20": {
+    name: "p-avatar-20",
+    description: "Avatar with a tooltip",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar","@coss/tooltip"],
+    files: [{
+      path: "registry/default/particles/p-avatar-20.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-avatar-20.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
       return { default: mod.default || mod[exportName] }
     }),
@@ -1881,6 +1957,78 @@ export const Index: Record<string, any> = {
     }],
     component: React.lazy(async () => {
       const mod = await import("@/registry/default/particles/p-avatar-12.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["avatar"],
+    meta: undefined,
+  },
+  "p-avatar-5": {
+    name: "p-avatar-5",
+    description: "Overlapping avatar group",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar"],
+    files: [{
+      path: "registry/default/particles/p-avatar-5.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-avatar-5.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["avatar"],
+    meta: undefined,
+  },
+  "p-avatar-16": {
+    name: "p-avatar-16",
+    description: "Avatar group with a count and the last avatar on top",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar"],
+    files: [{
+      path: "registry/default/particles/p-avatar-16.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-avatar-16.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["avatar"],
+    meta: undefined,
+  },
+  "p-avatar-15": {
+    name: "p-avatar-15",
+    description: "Avatar group with the last avatar on top",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar"],
+    files: [{
+      path: "registry/default/particles/p-avatar-15.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-avatar-15.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["avatar"],
+    meta: undefined,
+  },
+  "p-avatar-21": {
+    name: "p-avatar-21",
+    description: "Avatar group with a tooltip per member",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar","@coss/tooltip"],
+    files: [{
+      path: "registry/default/particles/p-avatar-21.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-avatar-21.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
       return { default: mod.default || mod[exportName] }
     }),
@@ -4693,6 +4841,46 @@ export const Index: Record<string, any> = {
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["composer","text editor"],
+    meta: {"className":"**:data-[slot=preview]:w-full **:data-[slot=preview]:max-w-xl"},
+  },
+  "p-composer-12": {
+    name: "p-composer-12",
+    description: "Composer with colon emoji suggestions that insert plain text",
+    type: "registry:block",
+    registryDependencies: ["@coss/button","@coss/composer"],
+    files: [{
+      path: "registry/default/particles/p-composer-12.tsx",
+      type: "registry:block",
+      target: ""
+    },{
+      path: "registry/default/chat-demo/chat-demo-emoji.ts",
+      type: "registry:component",
+      target: "@components/chat-demo/chat-demo-emoji.ts"
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-composer-12.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["composer","text editor"],
+    meta: {"className":"**:data-[slot=preview]:w-full **:data-[slot=preview]:max-w-xl"},
+  },
+  "p-composer-13": {
+    name: "p-composer-13",
+    description: "Composer mention list that can stay open to mention several people in a row",
+    type: "registry:block",
+    registryDependencies: ["@coss/avatar","@coss/badge","@coss/button","@coss/composer","@coss/kbd"],
+    files: [{
+      path: "registry/default/particles/p-composer-13.tsx",
+      type: "registry:block",
+      target: ""
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/default/particles/p-composer-13.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["composer","avatar","badge","multiselect","tag"],
     meta: {"className":"**:data-[slot=preview]:w-full **:data-[slot=preview]:max-w-xl"},
   },
   "p-command-1": {
@@ -10627,24 +10815,6 @@ export const Index: Record<string, any> = {
     categories: undefined,
     meta: undefined,
   },
-  "segmented-control": {
-    name: "segmented-control",
-    description: "",
-    type: "registry:lib",
-    registryDependencies: undefined,
-    files: [{
-      path: "registry/default/lib/segmented-control.ts",
-      type: "registry:lib",
-      target: ""
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/default/lib/segmented-control.ts")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
   "utils": {
     name: "utils",
     description: "",
@@ -10739,7 +10909,7 @@ export const Index: Record<string, any> = {
     name: "use-composer-editor",
     description: "",
     type: "registry:hook",
-    registryDependencies: ["@coss/composer-document","@coss/composer-clipboard"],
+    registryDependencies: ["@coss/composer-document","@coss/composer-clipboard","@coss/composer-query"],
     files: [{
       path: "registry/default/hooks/use-composer-editor.ts",
       type: "registry:hook",

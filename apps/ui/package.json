@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@base-ui/react": "1.8.0",
+    "@base-ui/react": "1.9.0",
     "@coss/ui": "workspace:*",
     "@daypicker/react": "10.0.1",
     "@hugeicons/core-free-icons": "^2.0.0",
@@ -15,7 +15,7 @@
     "jotai": "^2.15.1",
     "lucide-react": "^0.555.0",
     "motion": "14.0.0",
-    "next": "16.4.1",
+    "next": "16.4.6",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "shadcn": "^4.1.0",

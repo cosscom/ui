@@ -1,27 +1,37 @@
-import {
-  segmentedControlItemVariants,
-  segmentedControlRootClassName,
-} from "@/registry/default/lib/segmented-control";
+"use client";
 
-const itemClassName = segmentedControlItemVariants({
-  size: "sm",
-  state: "current",
-});
+import { useState } from "react";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/registry/default/ui/segmented-control";
+
+const links = [
+  { href: "#overview", label: "Overview" },
+  { href: "#activity", label: "Activity" },
+  { href: "#settings", label: "Settings" },
+];
 
 export default function Particle() {
+  const [current, setCurrent] = useState("#overview");
+
   return (
-    <nav aria-label="Project sections">
-      <div className={segmentedControlRootClassName}>
-        <a aria-current="page" className={itemClassName} href="#overview">
-          Overview
-        </a>
-        <a className={itemClassName} href="#activity">
-          Activity
-        </a>
-        <a className={itemClassName} href="#settings">
-          Settings
-        </a>
-      </div>
-    </nav>
+    <SegmentedControl aria-label="Project sections" render={<nav />} size="sm">
+      {links.map((link) => (
+        <SegmentedControlItem
+          key={link.href}
+          render={
+            // biome-ignore lint/a11y/useAnchorContent: SegmentedControlItem supplies the link content through the render prop.
+            <a
+              aria-current={link.href === current ? "page" : undefined}
+              href={link.href}
+              onClick={() => setCurrent(link.href)}
+            />
+          }
+        >
+          {link.label}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
   );
 }
