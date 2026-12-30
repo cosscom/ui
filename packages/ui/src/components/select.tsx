@@ -242,12 +242,16 @@ export function SelectLabel({
   );
 }
 
-export function SelectGroupLabel(
-  props: SelectPrimitive.GroupLabel.Props,
-): React.ReactElement {
+export function SelectGroupLabel({
+  className,
+  ...props
+}: SelectPrimitive.GroupLabel.Props): React.ReactElement {
   return (
     <SelectPrimitive.GroupLabel
-      className="px-2 py-1.5 font-medium text-muted-foreground text-xs"
+      className={cn(
+        "px-2 py-1.5 font-medium text-muted-foreground text-xs",
+        className,
+      )}
       data-slot="select-group-label"
       {...props}
     />
