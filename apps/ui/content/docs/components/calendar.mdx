@@ -72,6 +72,7 @@ A calendar component for date selection.
 | `onSelect`        | `(date: Date \| Date[] \| DateRange) => void`       | -          | Callback when date selection changes             |
 | `showOutsideDays` | `boolean`                                           | `true`     | Show days from adjacent months                   |
 | `fixedWeeks`      | `boolean`                                           | `true`     | Keep the calendar at six rows between months      |
+| `locale`          | `Partial<DayPickerLocale>`                          | `enUS`     | Language, screen reader labels, and first day of the week |
 | `startMonth`      | `Date`                                              | -          | First month to show in dropdown navigation       |
 | `endMonth`        | `Date`                                              | -          | Last month to show in dropdown navigation        |
 | `buttonVariant`   | `"ghost" \| "outline" \| ...`                       | `"ghost"`  | Button variant for navigation buttons            |
@@ -99,6 +100,19 @@ Or use responsive values:
 ```tsx
 <Calendar className="[--cell-size:--spacing(11)] sm:[--cell-size:--spacing(10)]" />
 ```
+
+### Localization
+
+The calendar uses US English by default. Use `locale` to change the language, with a locale from `@daypicker/react/locale`:
+
+```tsx
+import { ms } from "@daypicker/react/locale"
+import { Calendar } from "@/components/ui/calendar"
+
+<Calendar locale={ms} />
+```
+
+This translates the month names, weekdays, and screen reader labels, and sets the first day of the week. See the [DayPicker localization guide](https://daypicker.dev/localization/changing-locale) for more details.
 
 ## Examples
 
