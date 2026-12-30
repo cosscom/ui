@@ -21,8 +21,10 @@ const { InputGroupAddon } = await import("../../src/components/input-group");
 
 type MouseDownHandler = NonNullable<React.ComponentProps<"div">["onMouseDown"]>;
 
-function getMouseDownHandler(): MouseDownHandler {
-  const element = InputGroupAddon({});
+function getMouseDownHandler(
+  passedProps: React.ComponentProps<"div"> = {},
+): MouseDownHandler {
+  const element = InputGroupAddon(passedProps);
   const props = element.props as React.ComponentProps<"div">;
 
   if (!props.onMouseDown) {
@@ -86,6 +88,26 @@ describe("InputGroupAddon", () => {
     handler(event);
 
     expect(wasPrevented()).toBe(true);
+    expect(wasFocused()).toBe(true);
+  });
+
+  test("calls the passed onMouseDown and still focuses the input", () => {
+    const onMouseDown = mock();
+    const handler = getMouseDownHandler({ onMouseDown });
+    const { event, wasFocused } = createMouseDownEvent({ contains: true });
+
+    handler(event);
+
+    expect(onMouseDown).toHaveBeenCalledWith(event);
+    expect(wasFocused()).toBe(true);
+  });
+
+  test("focuses the input when the passed onMouseDown is undefined", () => {
+    const handler = getMouseDownHandler({ onMouseDown: undefined });
+    const { event, wasFocused } = createMouseDownEvent({ contains: true });
+
+    handler(event);
+
     expect(wasFocused()).toBe(true);
   });
 

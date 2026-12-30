@@ -47,6 +47,7 @@ export function InputGroup({
 export function InputGroupAddon({
   className,
   align = "inline-start",
+  onMouseDown,
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof inputGroupAddonVariants>): React.ReactElement {
@@ -56,6 +57,7 @@ export function InputGroupAddon({
       data-align={align}
       data-slot="input-group-addon"
       onMouseDown={(e: React.MouseEvent<HTMLDivElement>) => {
+        onMouseDown?.(e);
         const target = e.target as Element;
         if (!e.currentTarget.contains(target)) return;
 
